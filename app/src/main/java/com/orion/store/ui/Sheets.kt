@@ -1009,3 +1009,70 @@ fun InstallOptionsSheet(vm: MainViewModel, app: AppItem, file: String, onDismiss
         }
     }
 }
+
+
+@Composable
+fun NexoFollowSheet(vm: MainViewModel, onDismiss: (neverAgain: Boolean) -> Unit) = OrionSheet({ onDismiss(false) }) {
+    val cs = MaterialTheme.colorScheme
+    val ty = MaterialTheme.typography
+    val close = LocalSheetClose.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            Modifier.size(72.dp).clip(CircleShape).background(cs.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                androidx.compose.ui.res.painterResource(com.orion.store.R.drawable.ic_splash_logo),
+                null,
+                Modifier.size(40.dp),
+                tint = cs.onPrimaryContainer
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("Enjoying Nexo Store?", style = ty.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Developed by Mazhar Ansari. Support the project by following on Instagram and starring the GitHub repo!",
+            style = ty.bodyMedium,
+            color = cs.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(22.dp))
+        Button(
+            onClick = {
+                vm.haptic(H.SUCCESS)
+                vm.tracker.open("https://www.instagram.com/mazhar_ansari34")
+                onDismiss(true); close()
+            },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = Pill,
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE1306C), contentColor = Color.White)
+        ) {
+            Icon(Sym.BrandInstagram, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Follow on Instagram", style = ty.labelLarge, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(10.dp))
+        FilledTonalButton(
+            onClick = {
+                vm.haptic(H.SUCCESS)
+                vm.tracker.open("https://github.com/mazharmnzoor4227-beep/Orion-Store")
+                onDismiss(true); close()
+            },
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = Pill
+        ) {
+            Icon(Sym.BrandGitHub, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Star on GitHub", style = ty.labelLarge, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            TextButton({ onDismiss(false); close() }) { Text("Maybe later") }
+            TextButton({ onDismiss(true); close() }) { Text("Don't show again") }
+        }
+    }
+}
