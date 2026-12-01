@@ -10,10 +10,10 @@
             <path android:fillColor="@color/splash_logo" android:pathData="M39,52 L61,52 A4,4 0 0,0 63.8,48.5 L51.8,29.5 A4,4 0 0,0 50,28 A4,4 0 0,0 48.2,29.5 L36.2,48.5 A4,4 0 0,0 39,52 Z" />
         </group>
         <group android:name="circle" android:pivotX="36.8" android:pivotY="66.9">
-            <path android:fillColor="@color/splash_logo" android:pathData="M 36.8,54.7 A 12.2,12.2 0 1,1 36.79,54.7 Z" />
+            <path android:fillColor="@color/splash_logo" android:pathData="M 32,18 C 35.5,18 38.2,19.8 40,22.6 L 71.5,70.5 C 74.2,74.2 72.8,82 68,82 C 64.5,82 61.8,80.2 60,77.4 L 28.5,29.5 C 25.8,25.8 27.2,18 32,18 Z" />
         </group>
         <group android:name="square" android:pivotX="63.2" android:pivotY="66.9">
-            <path android:fillColor="@color/splash_logo" android:pathData="M 54.9,54.7 H 71.4 A 3.9,3.9 0 0,1 75.3,58.6 V 75.2 A 3.9,3.9 0 0,1 71.4,79.1 H 54.9 A 3.9,3.9 0 0,1 51,75.2 V 58.6 A 3.9,3.9 0 0,1 54.9,54.7 Z" />
+            <path android:fillColor="@color/splash_logo" android:pathData="M 62,24 C 62,20.7 64.7,18 68,18 C 71.3,18 74,20.7 74,24 V 76 C 74,79.3 71.3,82 68,82 C 64.7,82 62,79.3 62,76 Z" />
         </group>
     </group>
     <!-- RE: a small M3 pill tucked under the logo, the last thing to pop in -->
