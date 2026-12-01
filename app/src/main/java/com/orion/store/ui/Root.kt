@@ -648,7 +648,28 @@ private fun Overlays(vm: MainViewModel) {
     if (vm.verifierPrompt) VerifierDialog(vm)
     if (vm.verifierSetup) DirectInstallSheet(vm) { vm.verifierSetupClosed() }
     vm.devProfile?.let { (dev, from) -> if (vm.selectedApp?.id == from) DevSheet(vm, dev) { vm.devProfile = null } else SideEffect { vm.devProfile = null } }
-    if (vm.donateNudge) DonateNudgeDialog(vm)
+    /* upstream donate nudge removed — show Mazhar's Instagram + GitHub Star bottom sheet on open #2, #5, #10 */
+    run {
+        val ctxF = androidx.compose.ui.platform.LocalContext.current
+        var showFollow by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            val prefs = ctxF.getSharedPreferences("nexo_follow_prefs", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("done", false)) {
+                val opens = prefs.getInt("opens", 0) + 1
+                prefs.edit().putInt("opens", opens).apply()
+                if (opens == 2 || opens == 5 || opens == 10) {
+                    kotlinx.coroutines.delay(2200)
+                    showFollow = true
+                }
+            }
+        }
+        if (showFollow && !vm.welcomeOpen) {
+            NexoFollowSheet(vm) { never ->
+                showFollow = false
+                if (never) ctxF.getSharedPreferences("nexo_follow_prefs", android.content.Context.MODE_PRIVATE).edit().putBoolean("done", true).apply()
+            }
+        }
+    }
     vm.installAsk?.let { (a, f) -> InstallOptionsSheet(vm, a, f) { vm.installAsk = null } }
     vm.uninstallManyAsk?.let { list ->
         AlertDialog({ vm.uninstallManyAsk = null }, icon = { Icon(Sym.Delete, null) }, title = { Text(stringResource(R.string.root_uninstall_apps, list.size)) },
