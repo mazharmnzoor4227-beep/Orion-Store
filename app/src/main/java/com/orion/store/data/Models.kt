@@ -143,9 +143,9 @@ object Defaults {
     val MIRROR_LABELS = listOf("Mazhar Server")
     val MICROG_DEPENDENT_APPS = setOf("youtube-revanced", "yt-music-revanced", "google-photos-revanced")
     const val MICROG_INFO_URL = "https://github.com/microg/GmsCore/wiki"
-    val DEV_SOCIALS = SocialLinks("https://github.com/mazharmnzoor4227-beep", "https://github.com/mazharmnzoor4227-beep/Orion-Store", "https://store.130-210-62-94.sslip.io", "https://store.130-210-62-94.sslip.io/admin.html")
+    val DEV_SOCIALS = SocialLinks("https://github.com/mazharmnzoor4227-beep", "https://www.instagram.com/mazhar_ansari34", "https://github.com/mazharmnzoor4227-beep/Orion-Store", "")
     val DONATION = DonationConfig(null, null, null)
-    val DEV_PROFILE = DevProfile("Mazhar Ansari", "https://avatars.githubusercontent.com/u/253721970?v=4", "Curated open-source apps & developer tools hub by Mazhar Ansari. Forked from Orion Store (GPL-3.0).")
+    val DEV_PROFILE = DevProfile("Mazhar Ansari", "https://avatars.githubusercontent.com/u/253721970?v=4", "Curated open-source apps & developer tools hub, built and maintained by Mazhar Ansari.")
     const val SUPPORT_EMAIL = ""
     const val EASTER_EGG = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
     const val SELF_PACKAGE = "com.mazharansari.store"
