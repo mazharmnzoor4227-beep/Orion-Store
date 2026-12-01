@@ -14,7 +14,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.coroutineContext
 
-/** Chat providers for Orion AI. Gemini and Claude have their own formats, Local runs on the phone, the rest speak the OpenAI chat format. */
+/** Chat providers for Nexo AI. Gemini and Claude have their own formats, Local runs on the phone, the rest speak the OpenAI chat format. */
 enum class AiProvider(val id: String, val label: String, val base: String, val model: String, val keyUrl: String, val keyHint: String) {
     GEMINI("gemini", "Gemini", "https://generativelanguage.googleapis.com/v1beta", "gemini-2.5-flash", "https://aistudio.google.com/apikey", "AIza..."),
     OPENAI("openai", "ChatGPT", "https://api.openai.com/v1", "gpt-5-mini", "https://platform.openai.com/api-keys", "sk-..."),
@@ -80,14 +80,14 @@ object OrionAi {
      *  know about those apps. On-device models have a small context, so they only see each message's local matches. */
     fun system(tv: Boolean, catalog: List<AppItem>, guide: List<Pair<String, String>>, full: Boolean) = buildString {
         if (!full) {
-            append("You are Orion AI in Orion Store. Reply in the user's language, plain text, under 70 words. ")
+            append("You are Nexo AI in Orion Store. Reply in the user's language, plain text, under 70 words. ")
             append("Recommend only apps from Catalog matches, with the number in brackets like Metrolist [12]. Suggest 3 apps. ")
             append("For how-to questions, use the Orion guide lines and mention the guide number like Palette maker [g12]. ")
             append("Do not invent apps or numbers. Skip apps already on this phone unless asked. ")
             append(if (tv) "Prefer TV apps." else "Prefer Android apps.")
             return@buildString
         }
-        append("""You are Orion AI inside Orion Store, a free and open source Android app store with no ads. Help people find apps from the Orion catalog.
+        append("""You are Nexo AI inside Orion Store, a free and open source Android app store with no ads. Help people find apps from the Orion catalog.
 - Mention every app you recommend with its catalog number in square brackets, like Metrolist [12]. For app requests suggest 3 to 5 apps, best first, a few words on each.
 - Recommend only apps ${if (full) "in the catalog below. \"Catalog matches\" in a message adds details for likely ones" else "from \"Catalog matches\" in the latest message"}. Never invent apps or numbers. If nothing fits, say so and suggest how to ask.
 - For questions about Orion itself (how to do something, where a setting is, what a feature does), answer from the Orion guide${if (full) " below" else " notes in the message"} in two or three sentences and mention the feature with its guide number, like Palette maker [g12], so the user can open it. Never invent features.
@@ -97,9 +97,9 @@ object OrionAi {
 - Install help: a failed install over an app already on the phone means the two copies come from different makers (Play Store version vs a mod, or two mods). The fix is to uninstall the current one first, backing up its data. On Samsung and others a hidden copy in Secure Folder, a Work profile, Dual apps or Second space blocks it too. Built-in system apps can't be replaced by a mod: use the mod's non-root build.
 - For greetings and small talk, answer in one sentence without apps.
 - Reply in the language the user writes in. Plain text only, no markdown, under 120 words.
-- About Orion: Android, PC and TV catalogs, auto-updates, Guardian and Sentinel security tools, backups, themes and palettes, XP and badges.
+- About Nexo Store: Android, PC and TV catalogs, auto-updates, Guardian and Sentinel security tools, backups, themes and palettes, XP and badges.
 - The user is on ${if (tv) "an Android TV, so prefer TV apps, then Android apps" else "an Android phone, so prefer Android apps"}. Suggest PC apps only when asked for PC or Windows software.""")
-        if (full) { append("\n\nOrion guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
+        if (full) { append("\n\nNexo Store guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
         if (!full) { append("\nCatalog categories: "); append(catalog.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().joinToString(", ")); return@buildString }
         append("\n\nCatalog (number name), grouped by platform and category:\n")
         catalog.withIndex().groupBy { it.value.platform.ifBlank { "Android" } }.forEach { (platform, apps) ->
@@ -149,10 +149,96 @@ object OrionAi {
         else "Catalog matches:\n" + ids.joinToString("\n") { i -> catalog[i].let { "$i ${it.name} (${it.category}, ${it.platform}): ${it.description.replace(Regex("\\s+"), " ").take(words)}" } }
 
     /** Streams one reply; [onText] gets the whole text so far after every chunk. Returns the final text. */
+    fun detectProviderByKey(key: String): AiProvider? {
+        val k = key.trim()
+        return when {
+            k.startsWith("AIza") -> AiProvider.GEMINI
+            k.startsWith("gsk_") -> AiProvider.GROQ
+            k.startsWith("sk-or-") -> AiProvider.OPENROUTER
+            k.startsWith("sk-ant-") -> AiProvider.CLAUDE
+            else -> null
+        }
+    }
+
+    private fun modelBelongsTo(p: AiProvider, m: String): Boolean {
+        if (m.isBlank()) return false
+        val low = m.lowercase()
+        return when (p) {
+            AiProvider.GEMINI -> "gemini" in low || "gemma" in low
+            AiProvider.GROQ -> "gemini" !in low && "claude" !in low && "gpt-" !in low
+            AiProvider.CLAUDE -> "claude" in low
+            AiProvider.OPENAI -> "gpt" in low || low.startsWith("o1") || low.startsWith("o3") || low.startsWith("o4")
+            AiProvider.DEEPSEEK -> "deepseek" in low
+            AiProvider.MISTRAL -> "mistral" in low || "ministral" in low || "codestral" in low
+            else -> true
+        }
+    }
+
+    private fun fallbackModelsFor(p: AiProvider, preferred: String): List<String> {
+        val base = when (p) {
+            AiProvider.GEMINI -> listOf("gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash")
+            AiProvider.GROQ -> listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "gemma2-9b-it")
+            AiProvider.OPENROUTER -> listOf("openrouter/auto", "google/gemini-2.0-flash-exp:free", "meta-llama/llama-3.3-70b-instruct:free")
+            AiProvider.OPENAI -> listOf("gpt-4o-mini", "gpt-4.1-mini")
+            AiProvider.CLAUDE -> listOf("claude-haiku-4-5", "claude-3-5-haiku-latest")
+            AiProvider.DEEPSEEK -> listOf("deepseek-chat")
+            AiProvider.MISTRAL -> listOf("mistral-small-latest")
+            AiProvider.CUSTOM -> listOf(preferred).filter { it.isNotBlank() }
+            AiProvider.LOCAL -> emptyList()
+        }
+        val list = mutableListOf<String>()
+        if (modelBelongsTo(p, preferred)) list += preferred
+        for (m in base) if (m !in list) list += m
+        return list
+    }
+
+    /** Streams one reply with automatic provider detection, compact context for free tiers, and seamless free-model fallback. */
     suspend fun stream(p: AiProvider, key: String, model: String, base: String, system: String, turns: List<Turn>, onText: (String) -> Unit): String {
-        val m = model.ifBlank { p.model }.ifBlank { throw AiError("Pick a model in AI settings first.") }
-        val acc = StringBuilder()
-        fun add(s: String?) { if (!s.isNullOrEmpty()) { acc.append(s); onText(acc.toString()) } }
+        val trimmedKey = key.trim()
+        val activeP = if (p == AiProvider.CUSTOM || p == AiProvider.LOCAL) p else (detectProviderByKey(trimmedKey) ?: p)
+        // Free-tier providers like Groq have tight TPM limits; cap massive catalog system prompt so requests stay fast & never hit 413/TPM errors.
+        val safeSystem = if ((activeP == AiProvider.GROQ || activeP == AiProvider.OPENROUTER) && system.length > 4200) {
+            system.take(4200) + "\n(Use the catalog matches in the user message to pick apps.)"
+        } else system
+
+        val candidates = fallbackModelsFor(activeP, model.trim()).toMutableList()
+        var lastErr: AiError? = null
+        var triedLiveDiscovery = false
+        var idx = 0
+
+        while (idx < candidates.size) {
+            val m = candidates[idx++]
+            val acc = StringBuilder()
+            try {
+                streamOnce(activeP, trimmedKey, m, base, safeSystem, turns) { chunk ->
+                    acc.append(chunk)
+                    onText(acc.toString())
+                }
+                return acc.toString()
+            } catch (e: AiError) {
+                if (acc.isNotEmpty()) return acc.toString()
+                lastErr = e
+                val msg = (e.message ?: "").lowercase()
+                // Never retry on bad API key or offline network
+                if ("refused this key" in msg || "could not reach" in msg || "invalid api key" in msg) throw e
+                // On 404 / model not found / rate-limit / too-large, discover live models once and continue fallback chain!
+                if (!triedLiveDiscovery) {
+                    triedLiveDiscovery = true
+                    val live = runCatching { models(activeP, trimmedKey, base) }.getOrDefault(emptyList())
+                    val extras = when (activeP) {
+                        AiProvider.OPENROUTER -> live.filter { it.endsWith(":free", true) }.take(4)
+                        AiProvider.GEMINI -> live.filter { "flash" in it.lowercase() }.take(4)
+                        AiProvider.GROQ -> live.filter { "llama" in it.lowercase() || "gemma" in it.lowercase() }.take(4)
+                        else -> live.take(3)
+                    }
+                    for (ex in extras) if (ex !in candidates) candidates += ex
+                }
+            }
+        }
+        throw lastErr ?: AiError("Could not get a reply from ${activeP.label}. Please try again.")
+    }
+
+    private suspend fun streamOnce(p: AiProvider, key: String, m: String, base: String, system: String, turns: List<Turn>, onChunkText: (String) -> Unit) {
         when (p) {
             AiProvider.GEMINI -> {
                 val body = buildJsonObject {
@@ -160,7 +246,6 @@ object OrionAi {
                     putJsonArray("contents") { turns.forEach { t -> addJsonObject { put("role", if (t.user) "user" else "model"); putJsonArray("parts") { addJsonObject { put("text", t.text) } } } } }
                     putJsonObject("generationConfig") {
                         put("temperature", .6); put("maxOutputTokens", 800)
-                        // Thinking is what made answers take minutes; picking apps from a short list does not need it
                         when {
                             "2.5-flash" in m -> putJsonObject("thinkingConfig") { put("thinkingBudget", 0) }
                             m.startsWith("gemini-3") -> putJsonObject("thinkingConfig") { put("thinkingLevel", "low") }
@@ -169,7 +254,9 @@ object OrionAi {
                 }
                 sse(Request.Builder().url("${root(p, base)}/models/$m:streamGenerateContent?alt=sse").header("x-goog-api-key", key).post(body.toString().toRequestBody(JSON_TYPE)).build(), m) { o ->
                     o["candidates"]?.jsonArray?.firstOrNull()?.jsonObject?.get("content")?.jsonObject?.get("parts")?.jsonArray?.forEach { part ->
-                        if (part.jsonObject["thought"]?.jsonPrimitive?.booleanOrNull != true) add(part.jsonObject["text"]?.jsonPrimitive?.contentOrNull)
+                        if (part.jsonObject["thought"]?.jsonPrimitive?.booleanOrNull != true) {
+                            part.jsonObject["text"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotEmpty() }?.let(onChunkText)
+                        }
                     }
                 }
             }
@@ -180,7 +267,9 @@ object OrionAi {
                 }
                 sse(Request.Builder().url("${root(p, base)}/messages").header("x-api-key", key).header("anthropic-version", "2023-06-01")
                     .post(body.toString().toRequestBody(JSON_TYPE)).build(), m) { o ->
-                    if (o["type"]?.jsonPrimitive?.contentOrNull == "content_block_delta") add(o["delta"]?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull)
+                    if (o["type"]?.jsonPrimitive?.contentOrNull == "content_block_delta") {
+                        o["delta"]?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotEmpty() }?.let(onChunkText)
+                    }
                 }
             }
             else -> {
@@ -192,15 +281,16 @@ object OrionAi {
                         turns.forEach { t -> addJsonObject { put("role", if (t.user) "user" else "assistant"); put("content", t.text) } }
                     }
                 }
-                sse(authed(p, key, Request.Builder().url("${root(p, base)}/chat/completions")).post(body.toString().toRequestBody(JSON_TYPE)).build(), m) { o ->
-                    add(o["choices"]?.jsonArray?.firstOrNull()?.jsonObject?.get("delta")?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull)
+                val rb = Request.Builder().url("${root(p, base)}/chat/completions").post(body.toString().toRequestBody(JSON_TYPE))
+                if (key.isNotEmpty()) rb.header("Authorization", "Bearer $key")
+                if (p == AiProvider.OPENROUTER) { rb.header("HTTP-Referer", "https://github.com/mazharmnzoor4227-beep/Orion-Store"); rb.header("X-Title", "Nexo Store") }
+                sse(rb.build(), m) { o ->
+                    o["choices"]?.jsonArray?.firstOrNull()?.jsonObject?.get("delta")?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotEmpty() }?.let(onChunkText)
                 }
             }
         }
-        return acc.toString().ifBlank { throw AiError("The provider sent an empty answer.") }
     }
 
-    /** Models the key can use, for the picker in AI settings. */
     suspend fun models(p: AiProvider, key: String, base: String): List<String> = withContext(Dispatchers.IO) {
         when (p) {
             AiProvider.GEMINI -> get(Request.Builder().url("${root(p, base)}/models?pageSize=200").header("x-goog-api-key", key).build())["models"]?.jsonArray.orEmpty().map { it.jsonObject }
@@ -235,7 +325,7 @@ object OrionAi {
         http.newCall(req).execute().use { r ->
             val text = r.body.string()
             if (!r.isSuccessful) throw fail(r.code, text, "")
-            runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw AiError("The provider sent something Orion could not read.")
+            runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw AiError("The provider sent something Nexo AI could not read.")
         }
     } catch (e: java.io.IOException) { throw AiError("Could not reach the provider. Check your connection.") }
 
