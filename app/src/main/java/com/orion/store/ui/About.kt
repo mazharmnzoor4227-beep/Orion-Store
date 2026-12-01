@@ -78,7 +78,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.system.exitProcess
 
-const val ORION_SITE = "https://orionstore.pages.dev"
+const val ORION_SITE = "https://store.130-210-62-94.sslip.io"
 const val WORKER_URL = "https://orion-relay.sarthaksinha5088.workers.dev/"
 
 /** Showcase badge visuals, shared with the profile sheet. */
@@ -174,8 +174,12 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
         }
         val connect = @Composable { m: Modifier -> Group(stringResource(R.string.guide_connect), m.reveal(2)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                listOf(Triple(Sym.BrandGitHub, "GitHub", Gray) to socials.github, Triple(Sym.BrandX, "X", Color(0xFF64748B)) to socials.x, Triple(Sym.BrandDiscord, "Discord", Color(0xFF5865F2)) to socials.discord,
-                    Triple(Sym.Public, stringResource(R.string.about_website), Color(0xFF6366F1)) to ORION_SITE)
+                listOf(
+                    Triple(Sym.BrandGitHub, "GitHub", Gray) to "https://github.com/mazharmnzoor4227-beep",
+                    Triple(Sym.Code, "Repo", Color(0xFF8B5CF6)) to "https://github.com/mazharmnzoor4227-beep/Orion-Store",
+                    Triple(Sym.Public, stringResource(R.string.about_website), Color(0xFF6366F1)) to ORION_SITE,
+                    Triple(Sym.Shield, "Admin", Color(0xFF10B981)) to "https://store.130-210-62-94.sslip.io/admin.html"
+                )
                     .forEachIndexed { i, (spec, url) ->
                         val (bg, fg) = tonal(spec.third)
                         val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
