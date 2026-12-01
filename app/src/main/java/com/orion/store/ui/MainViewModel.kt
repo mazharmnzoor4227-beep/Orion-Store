@@ -154,7 +154,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     val tracker = AppTracker(app)
     private val repo = Repository(app)
-    init { Store.init(app); Downloads.init(app, Store.settings.value.forcedStoreUpdate?.downloadFileName) }
+    init {
+        viewModelScope.launch(Dispatchers.IO) { Net.trackVisit() }; Store.init(app); Downloads.init(app, Store.settings.value.forcedStoreUpdate?.downloadFileName) }
     val settings = Store.settings.flow
     val data = Store.data.flow
     val s: Settings get() = Store.settings.value
@@ -966,6 +967,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val file = apkFileName(app, meta.first, if (authed != resolved) resolved else authed)
                 val id = runCatching { Downloads.start(authed, file) }.getOrElse { if (!auto) tracker.open(safe); return@launch }
                 upd { it.startDownload(app.id, id, file) }; haptic(H.MEDIUM); sound(SoundEvent.DOWNLOAD_START)
+                viewModelScope.launch(Dispatchers.IO) { Net.trackDownload(app.id, app.name, meta.first ?: app.version) }
             } finally { initializing -= app.id }
         }
     }
