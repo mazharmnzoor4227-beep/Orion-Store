@@ -347,27 +347,24 @@ private fun AiInput(text: String, onText: (String) -> Unit, busy: Boolean, onSto
 fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current; val cs = MaterialTheme.colorScheme; val scope = rememberCoroutineScope()
     var prov by rememberSaveable { mutableStateOf(OrionAi.provider(s.aiProvider).id) }
-    val p = OrionAi.provider(prov)
-    var key by remember(prov) { mutableStateOf(s.aiKeys[prov].orEmpty()) }
+    var key by rememberSaveable { mutableStateOf(s.aiKeys[OrionAi.provider(s.aiProvider).id].orEmpty()) }
     var base by rememberSaveable { mutableStateOf(s.aiBaseUrl) }
     var local by rememberSaveable { mutableStateOf(s.aiLocalModel) }
     var sounds by rememberSaveable { mutableStateOf(s.aiSounds) }
     var reveal by remember { mutableStateOf(false) }
     var connecting by remember { mutableStateOf(false) }
-    var statusMsg by remember(prov) { mutableStateOf<String?>(null) }
-
-    fun detectProvider(k: String): String? = when {
-        k.startsWith("AIza") -> AiProvider.GEMINI.id
-        k.startsWith("gsk_") -> AiProvider.GROQ.id
-        k.startsWith("sk-or-") -> AiProvider.OPENROUTER.id
-        k.startsWith("sk-ant-") -> AiProvider.CLAUDE.id
-        else -> null
-    }
+    var statusMsg by remember { mutableStateOf<String?>(null) }
+    var errMsg by remember { mutableStateOf<String?>(null) }
+    val p = OrionAi.provider(prov)
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SheetTitle(stringResource(R.string.ai_settings), Sym.Key, "Paste your API key — the best free model connects automatically.")
+        SheetTitle(stringResource(R.string.ai_settings), Sym.Key, "Paste your API key — provider & best free model connect automatically.")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProviderPicker(p) { prov = it.id }
+            ProviderPicker(p) { picked ->
+                prov = picked.id
+                key = s.aiKeys[picked.id].orEmpty()
+                errMsg = null; statusMsg = null
+            }
             if (p == AiProvider.LOCAL) LocalModels(local) { local = it }
             else {
                 if (p == AiProvider.CUSTOM) OutlinedTextField(base, { base = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ai_server_address)) },
@@ -376,17 +373,18 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                     value = key,
                     onValueChange = { raw ->
                         val trimmed = raw.trim()
-                        val detected = detectProvider(trimmed)
-                        if (detected != null && detected != prov && p != AiProvider.CUSTOM) {
-                            prov = detected
-                        }
                         key = trimmed
-                        statusMsg = null
+                        errMsg = null; statusMsg = null
+                        if (p != AiProvider.CUSTOM) {
+                            OrionAi.detectProviderByKey(trimmed)?.let { det ->
+                                if (det.id != prov) prov = det.id
+                            }
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.ai_api_key)) },
                     placeholder = { Text(p.keyHint) },
-                    supportingText = { Text("Best free ${p.label} model is chosen automatically — no manual setup needed.") },
+                    supportingText = { Text("Best free ${p.label} model connects automatically — no manual model needed.") },
                     singleLine = true,
                     shape = RoundedCornerShape(20.dp),
                     visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
@@ -394,6 +392,7 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                 )
                 if (p.keyUrl.isNotEmpty()) TextButton({ vm.tracker.open(p.keyUrl) }) { Icon(Sym.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ai_get_key, p.label)) }
                 statusMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.primary) }
+                errMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
             }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainer).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 TonalIcon(if (sounds) Sym.Notifications else Sym.NotificationsOff, cs.primary); Spacer(Modifier.width(16.dp))
@@ -404,33 +403,44 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                 Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) OrionSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
             }
             CtaButton(
-                text = if (connecting) "Connecting best free model..." else "Connect & Chat",
+                text = if (connecting) "Connecting..." else "Connect & Chat",
                 onClick = {
                     if (connecting) return@CtaButton
-                    if (p == AiProvider.LOCAL || key.isBlank()) {
+                    val trimmedKey = key.trim()
+                    val activeP = if (p == AiProvider.CUSTOM || p == AiProvider.LOCAL) p else (OrionAi.detectProviderByKey(trimmedKey) ?: p)
+                    if (activeP == AiProvider.LOCAL || trimmedKey.isBlank()) {
                         vm.set { st ->
                             st.copy(
-                                aiProvider = prov,
-                                aiKeys = if (key.isBlank()) st.aiKeys - prov else st.aiKeys + (prov to key),
+                                aiProvider = activeP.id,
+                                aiKeys = if (trimmedKey.isBlank()) st.aiKeys - activeP.id else st.aiKeys + (activeP.id to trimmedKey),
                                 aiBaseUrl = base, aiLocalModel = local, aiSounds = sounds
                             )
                         }
                         vm.haptic(H.SUCCESS); close()
                         return@CtaButton
                     }
-                    connecting = true
-                    statusMsg = "Selecting best free ${p.label} model..."
+                    connecting = true; errMsg = null
+                    statusMsg = "Verifying ${activeP.label} key & picking best free model..."
                     scope.launch {
-                        val best = runCatching { OrionAi.autoPickFreeModel(p, key, base) }.getOrDefault(p.model)
+                        // Verify key against provider models endpoint first
+                        val check = runCatching { OrionAi.models(activeP, trimmedKey, base) }
+                        val err = check.exceptionOrNull()
+                        if (err != null && ((err.message ?: "").contains("refused", true) || (err.message ?: "").contains("401") || (err.message ?: "").contains("403"))) {
+                            connecting = false; statusMsg = null
+                            errMsg = "${activeP.label} refused this API key. Double-check you copied the full ${activeP.label} key."
+                            vm.haptic(H.ERROR)
+                            return@launch
+                        }
+                        val best = runCatching { OrionAi.autoPickFreeModel(activeP, trimmedKey, base) }.getOrDefault(activeP.model)
                         vm.set { st ->
                             st.copy(
-                                aiProvider = prov,
-                                aiKeys = st.aiKeys + (prov to key),
-                                aiModels = if (best.isBlank()) st.aiModels - prov else st.aiModels + (prov to best),
+                                aiProvider = activeP.id,
+                                aiKeys = st.aiKeys + (activeP.id to trimmedKey),
+                                aiModels = if (best.isBlank()) st.aiModels - activeP.id else st.aiModels + (activeP.id to best),
                                 aiBaseUrl = base, aiLocalModel = local, aiSounds = sounds
                             )
                         }
-                        connecting = false
+                        connecting = false; statusMsg = null
                         vm.haptic(H.SUCCESS)
                         close()
                     }
