@@ -149,7 +149,7 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
     val profile = vm.config?.devProfile ?: Defaults.DEV_PROFILE; val socials = vm.config?.socials ?: Defaults.DEV_SOCIALS; val donation = vm.config?.donation ?: Defaults.DONATION
     var flipped by remember { mutableStateOf(false) }; var leaderboard by remember { mutableStateOf(false) }; var submit by remember { mutableStateOf(false) }
     LaunchedEffect(flipped) { if (flipped) { delay(6000); flipped = false } }
-    LaunchedEffect(Unit) { if (s.coinFlipHintCount < 3) { delay(1600); flipped = true; vm.set { it.incrementCoinFlipHint() } } }
+    /* upstream coin flip hint disabled */
     val ads = s.adWatchCount
     val (rankLabel, rankIcon) = QUEST_BOSSES.lastOrNull { ads >= it.lvl }?.let { stringResource(R.string.about_rank, it.rank) to (BADGES[it.badge]?.first ?: Sym.Shield) } ?: (stringResource(R.string.about_start_your_journey) to Sym.RocketLaunch)
     val slots = s.showcasedBadges.take(3)
@@ -159,9 +159,9 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
         item("header") { Header(vm) }
         item("hero") {
             Column(Modifier.fillMaxWidth().padding(top = 8.dp).reveal(0), horizontalAlignment = Alignment.CenterHorizontally) {
-                DevCoin(vm, profile, slots, flipped) { if (flipped) { leaderboard = true; vm.haptic(H.MEDIUM) } else flipped = true }
+                DevCoin(vm, profile, slots, false) { vm.haptic(H.LIGHT) }
                 Text(profile.name, style = MaterialTheme.typography.displaySmallEmphasized)
-                Text(if (flipped) stringResource(R.string.about_tap_again_for_the_hall_of) else stringResource(R.string.about_tap_the_coin_to_flip_it), style = MaterialTheme.typography.labelMedium, color = cs.primary)
+                Text("Developed by Mazhar Ansari", style = MaterialTheme.typography.labelLarge, color = cs.primary)
                 Text(profile.bio, Modifier.padding(horizontal = 36.dp, vertical = 10.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant)
             }
         }
@@ -177,8 +177,7 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
                 listOf(
                     Triple(Sym.BrandGitHub, "GitHub", Gray) to "https://github.com/mazharmnzoor4227-beep",
                     Triple(Sym.Code, "Repo", Color(0xFF8B5CF6)) to "https://github.com/mazharmnzoor4227-beep/Orion-Store",
-                    Triple(Sym.Public, stringResource(R.string.about_website), Color(0xFF6366F1)) to ORION_SITE,
-                    Triple(Sym.Shield, "Admin", Color(0xFF10B981)) to "https://store.130-210-62-94.sslip.io/admin.html"
+                    Triple(Sym.BrandInstagram, "Instagram", Color(0xFFE1306C)) to "https://www.instagram.com/mazhar_ansari34"
                 )
                     .forEachIndexed { i, (spec, url) ->
                         val (bg, fg) = tonal(spec.third)
@@ -235,10 +234,10 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
             }
         } }
         // Phones stack the groups; medium and expanded windows set them side by side in an adaptive grid of cards
-        if (!wide) { item("connect") { connect(Modifier) }; item("support") { support(Modifier) }; item("help") { help(Modifier) } }
+        if (!wide) { item("connect") { connect(Modifier) }; item("help") { help(Modifier) } }
         else item("groups") {
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp), maxItemsInEachRow = 2, verticalArrangement = Arrangement.Top) {
-                support(Modifier.weight(1f)); connect(Modifier.weight(1f)); help(Modifier.weight(1f)); Spacer(Modifier.weight(1f))
+                connect(Modifier.weight(1f)); help(Modifier.weight(1f))
             }
         }
         item("footer") {
@@ -246,7 +245,7 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Surface(shape = Pill, color = cs.surfaceContainerHigh) { Text("v$STORE_VERSION", Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLarge) }
                     // The quiet RE mark: this build is the native rewrite of the web app
-                    Surface(shape = Pill, color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer) { Text(stringResource(R.string.about_re_native), Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLargeEmphasized) }
+                    Surface(shape = Pill, color = cs.tertiaryContainer, contentColor = cs.onTertiaryContainer) { Text("Developed by Mazhar Ansari", Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLargeEmphasized) }
                     val c = if (s.useRemoteJson) Safe else Caution
                     Surface(shape = Pill, color = tonal(c).first, contentColor = tonal(c).second) {
                         Text(stringResource(R.string.about_source, if (s.useRemoteJson) stringResource(R.string.about_remote) else stringResource(R.string.about_local)), Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLarge)
