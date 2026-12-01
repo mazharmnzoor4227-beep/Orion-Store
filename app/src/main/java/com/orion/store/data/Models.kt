@@ -116,16 +116,13 @@ data class StoreCollection(
 object Defaults {
     const val CACHE_VERSION = "v1_6"
     const val NETWORK_TIMEOUT_MS = 8000L
-    const val RELEASES_API = "https://api.github.com/repos/RookieEnough/Orion-Store/releases?per_page=8"
+    const val RELEASES_API = "https://api.github.com/repos/mazharmnzoor4227-beep/Orion-Store/releases?per_page=8"
     const val MIRROR_JSON = "https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/mirror.json"
     /** owner/repo (lowercase) to GitHub stars, built by the mirror workflow so the app never spends API calls on it. */
     const val STARS_JSON = "https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/stars.json"
     /** GitHub first, then GitLab, Codeberg, and JSDelivr mirrors for networks blocking or throttling a host. */
     val CONFIG_URLS = listOf(
-        "https://raw.githubusercontent.com/RookieEnough/Orion-Data/main/config.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/main/config.json",
-        "https://codeberg.org/RookieZ/Orion-Data/raw/branch/main/config.json",
-        "https://cdn.jsdelivr.net/gh/RookieEnough/Orion-Data@main/config.json",
+        "https://store.130-210-62-94.sslip.io/api/orion/config.json",
     )
     /**
      * The tiered data plane. Release history is no longer one monolithic mirror.json:
@@ -138,27 +135,21 @@ object Defaults {
      * as apps.json on `main`; that file stays the human-edited source.
      */
     val APPS_URLS = listOf(
-        "https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/apps.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/data/apps.json",
-        "https://codeberg.org/RookieZ/Orion-Data/raw/branch/data/apps.json",
-        "https://cdn.jsdelivr.net/gh/RookieEnough/Orion-Data@data/apps.json",
+        "https://store.130-210-62-94.sslip.io/api/orion/apps.json",
     )
     val MIRROR_URLS = listOf(
         "https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/mirror.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/data/mirror.json",
-        "https://codeberg.org/RookieZ/Orion-Data/raw/branch/data/mirror.json",
-        "https://cdn.jsdelivr.net/gh/RookieEnough/Orion-Data@data/mirror.json",
     )
-    val MIRROR_LABELS = listOf("GitHub", "GitLab", "Codeberg", "JSDelivr")
+    val MIRROR_LABELS = listOf("Mazhar Server")
     val MICROG_DEPENDENT_APPS = setOf("youtube-revanced", "yt-music-revanced", "google-photos-revanced")
     const val MICROG_INFO_URL = "https://github.com/microg/GmsCore/wiki"
-    val DEV_SOCIALS = SocialLinks("https://github.com/RookieEnough", "https://x.com/_Rookie_Z", "https://discord.com/invite/CrM6y4ujnq", "https://www.buymeacoffee.com/rookiez")
-    val DONATION = DonationConfig("https://ko-fi.com/rookie_z", "rookiez@ptyes", "paypal.me/RookieEnough")
-    val DEV_PROFILE = DevProfile("RookieZ", "https://i.pinimg.com/originals/12/79/48/127948a3253396796874286570740594.jpg", "Building the open web, one commit at a time. No ads, no tracking, just code.")
-    const val SUPPORT_EMAIL = "orionstoredev@gmail.com"
+    val DEV_SOCIALS = SocialLinks("https://github.com/mazharmnzoor4227-beep", "https://github.com/mazharmnzoor4227-beep/Orion-Store", "https://store.130-210-62-94.sslip.io", "https://store.130-210-62-94.sslip.io/admin.html")
+    val DONATION = DonationConfig(null, null, null)
+    val DEV_PROFILE = DevProfile("Mazhar Ansari", "https://avatars.githubusercontent.com/u/253721970?v=4", "Curated open-source apps & developer tools hub by Mazhar Ansari. Forked from Orion Store (GPL-3.0).")
+    const val SUPPORT_EMAIL = ""
     const val EASTER_EGG = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-    const val SELF_PACKAGE = "com.orion.store"
-    const val UNITY_GAME_ID = "5996387"
+    const val SELF_PACKAGE = "com.mazharansari.store"
+    const val UNITY_GAME_ID = ""
     val PACKAGE_SUFFIXES = listOf(
         ".preview", ".debug", ".test", ".beta", ".canary", ".dev", ".alpha", ".nightly", ".staging", ".release",
         ".prerelease", ".pre", ".rc", ".fdroid", ".foss", ".libre", ".github", ".insider", ".snapshot", ".next",
