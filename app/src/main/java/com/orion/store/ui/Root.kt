@@ -631,12 +631,12 @@ private fun Overlays(vm: MainViewModel) {
     if (o(Overlay.RELEASE_NOTES)) ReleaseNotesSheet(vm) { vm.close(Overlay.RELEASE_NOTES) }
     if (o(Overlay.FAQ)) FaqSheet(vm) { vm.close(Overlay.FAQ) }
     if (o(Overlay.SUBMISSION)) SubmissionSheet(vm) { vm.close(Overlay.SUBMISSION) }
-    if (o(Overlay.AD_DONATION)) AdDonationSheet(vm) { vm.close(Overlay.AD_DONATION) }
+    /* upstream ad donation popup removed */
     if (vm.welcomeOpen) WelcomeSheet(vm)
     if (o(Overlay.CUSTOM_BUNDLE)) CustomBundleSheet(vm) { vm.close(Overlay.CUSTOM_BUNDLE) }
     if (o(Overlay.PROFILE_STATS)) ProfileStatsSheet(vm) { vm.close(Overlay.PROFILE_STATS) }
     if (o(Overlay.DOWNLOADS)) DownloadsSheet(vm) { vm.close(Overlay.DOWNLOADS) }
-    if (o(Overlay.NOTICE)) NoticeSheet(vm) { vm.dismissNotice() }
+    /* upstream notice popup removed */
     if (o(Overlay.TUTORIAL)) TutorialSheet(vm) { vm.close(Overlay.TUTORIAL) }
     // The bundle stays selected while one of its apps is open, so backing out of the detail page lands on the bundle again.
     vm.selectedBundle?.takeIf { vm.selectedApp == null }?.let { BundlePreviewSheet(vm, it) { vm.selectedBundle = null } }
