@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mazhar Store</string>
+    <string name="app_name">Nexo Store</string>
     <string name="about_active_mirror">Active Mirror</string>
     <string name="about_add_badge">Add badge</string>
     <string name="about_alias_secured">" Alias Secured"</string>
@@ -428,7 +428,7 @@
     <string name="detail_badge_snippet_for_websites_and_embedded">Badge snippet for websites and embedded pages</string>
     <string name="detail_best_match_for_your_phone">Best match for your phone</string>
     <string name="detail_cancel_download">Cancel download</string>
-    <string name="detail_check_out_on_orion_store">Check out %1$s on Mazhar Store!</string>
+    <string name="detail_check_out_on_orion_store">Check out %1$s on Nexo Store!</string>
     <string name="detail_check_the_download_against_70_antivirus">Check the download against 70+ antivirus engines</string>
     <string name="detail_choose_your_release_channel">Choose your release channel</string>
     <string name="detail_cleanup_time">Cleanup time!</string>
@@ -453,7 +453,7 @@
     <string name="detail_install_microg">Install MicroG</string>
     <string name="detail_is_no_longer_needed">" is no longer needed."</string>
     <string name="detail_keep_for_now">Keep for now</string>
-    <string name="detail_launches_orion_store_directly_to_this">Launches Mazhar Store directly to this app</string>
+    <string name="detail_launches_orion_store_directly_to_this">Launches Nexo Store directly to this app</string>
     <string name="detail_learn_about_microg">Learn about MicroG</string>
     <string name="detail_markdown_badge">Markdown Badge</string>
     <string name="detail_microg_required">MicroG required</string>
@@ -505,7 +505,7 @@
     <string name="gate_mock_preview">Mock preview</string>
     <string name="gate_no_engines_flagged_the_apk">No engines flagged the APK</string>
     <string name="gate_open_virustotal_settings">Open VirusTotal settings</string>
-    <string name="gate_orion_store">Mazhar Store · %1$s</string>
+    <string name="gate_orion_store">Nexo Store · %1$s</string>
     <string name="gate_preview_the_current_forced_update_state">Preview the current forced update state.</string>
     <string name="gate_review_the_report_before_installing">Review the report before installing</string>
     <string name="gate_revoke_saved_key">Revoke saved key</string>
@@ -882,7 +882,7 @@
     <string name="settings_orion_is_serverless">Orion is serverless</string>
     <string name="settings_orion_reinstalls_the_same_apk_of">Orion reinstalls the same APK of each catalog app you installed from another source and becomes its installer. App data stays. The other store stops updating them.</string>
     <string name="settings_orion_s_notification_walks_you_through">Orion\'s notification walks you through each step and moves on by itself.</string>
-    <string name="settings_orion_store_v_apps_in_catalog">Mazhar Store v%1$s · %2$s apps in catalog</string>
+    <string name="settings_orion_store_v_apps_in_catalog">Nexo Store v%1$s · %2$s apps in catalog</string>
     <string name="settings_orion_xtra">Orion Xtra</string>
     <string name="settings_other_stores_must_ask_you_before">Other stores must ask you before updating apps Orion installs</string>
     <string name="settings_pair_orion">Pair Orion</string>
@@ -1017,7 +1017,7 @@
     <string name="sheets_load_more_left">Load %1$s more (%2$s left)</string>
     <string name="sheets_material_3_expressive">Material 3 Expressive</string>
     <string name="sheets_morphe_builds_modify_original_app_code">Morphe builds modify original app code. Antivirus engines can flag those changes even when the build is clean.</string>
-    <string name="sheets_native_at_last">Native at last</string>
+    <string name="sheets_native_at_last">Welcome to Nexo Store</string>
     <string name="sheets_native_speed">Native speed</string>
     <string name="sheets_needs_attention">Needs attention</string>
     <string name="sheets_next_request_available_in">Next request available in %1$s.</string>
@@ -1028,7 +1028,7 @@
     <string name="sheets_open_settings">Open Settings</string>
     <string name="sheets_open_virustotal_report">Open VirusTotal Report</string>
     <string name="sheets_orion_has_a_fresh_modern_ui">Orion has a fresh Modern UI with curated collections, hero carousels, and a beautiful new layout.</string>
-    <string name="sheets_orion_store_2_0_native">Mazhar Store 2.0 · Native</string>
+    <string name="sheets_orion_store_2_0_native">Nexo Store · v1.0</string>
     <string name="sheets_orion_trick_check_the_patches_tag">Orion trick: Check the patches tag before installing modded builds.</string>
     <string name="sheets_paste_your_virustotal_api_key">Paste your VirusTotal API key</string>
     <string name="sheets_paste_your_virustotal_api_key_first">Paste your VirusTotal API key first.</string>
@@ -1059,7 +1059,7 @@
     <string name="sheets_tap_the_gear_icon_in_the">Tap the gear icon in the top right corner</string>
     <string name="sheets_thank_you">Thank You!</string>
     <string name="sheets_the_issue_contains_the_exact_json">The issue contains the exact JSON that the App Update workflow merges into apps.json after review.</string>
-    <string name="sheets_the_web_app_you_knew_has">The web app you knew has been rebuilt from the ground up as a real Android app. Same Orion, brand new engine.</string>
+    <string name="sheets_the_web_app_you_knew_has">Discover 1,400+ open-source apps, curated and maintained by Mazhar Ansari.</string>
     <string name="sheets_tip_one_scan_may_need_report">Tip: one scan may need report, upload, and polling calls. Save your free quota for apps you actually plan to install.</string>
     <string name="sheets_tip_scan_only_apps_you_plan">Tip: Scan only apps you plan to install.</string>
     <string name="sheets_toggle_on_modern_ui_to_unlock">Toggle on \"Modern UI\" to unlock the new layout</string>
@@ -1149,11 +1149,11 @@
     <string name="vm_no_download_url_found_for_this">No download URL found for this update.</string>
     <string name="vm_not_enough_space_on_device">Not enough space on device!</string>
     <string name="vm_not_found">not found</string>
-    <string name="vm_not_found_in_orion_store">not found in Mazhar Store</string>
+    <string name="vm_not_found_in_orion_store">not found in Nexo Store</string>
     <string name="vm_opening_installer">Opening installer...</string>
     <string name="vm_orion_already_updates_every_catalog_app">Orion already updates every catalog app you have</string>
     <string name="vm_orion_now_updates_more_apps">Orion now updates %1$s more apps</string>
-    <string name="vm_orion_store">Mazhar Store</string>
+    <string name="vm_orion_store">Nexo Store</string>
     <string name="vm_permission_check_failed_cannot_install">Permission check failed. Cannot install.</string>
     <string name="vm_please_allow_permission_and_return_here">Please allow permission and return here</string>
     <string name="vm_previously_downloaded_file_not_found_please">Previously downloaded file not found. Please retry.</string>
@@ -1166,7 +1166,7 @@
     <string name="vm_scan_failed_try_again">Scan failed. Try again.</string>
     <string name="vm_scanning_the_apk_with_virustotal">Scanning the APK with VirusTotal.</string>
     <string name="vm_the_orion_update_is_already_downloaded">The Orion update is already downloaded.</string>
-    <string name="vm_this_app_isn_t_in_orion">This app isn\'t in Mazhar Store</string>
+    <string name="vm_this_app_isn_t_in_orion">This app isn\'t in Nexo Store</string>
     <string name="vm_trim_failed">Trim failed</string>
     <string name="vm_update_failed_installed_app_is_not">Update failed: installed app is not compatible with this package. Reinstall may be required.</string>
     <string name="vm_update_package">Update package</string>
@@ -1680,7 +1680,7 @@
     <string name="apkinstall_16kb_pages">16 KB pages</string>
     <string name="apkinstall_16kb_ready">16 KB ready</string>
     <string name="apkinstall_16kb_ready_sub">Every 64-bit library works on Android 15+ phones with 16 KB memory pages</string>
-    <string name="apkinstall_allow_from_source">Turn on \"Allow from this source\" for Mazhar Store, then come back and tap Install again.</string>
+    <string name="apkinstall_allow_from_source">Turn on \"Allow from this source\" for Nexo Store, then come back and tap Install again.</string>
     <string name="apkinstall_allow_orion_install">Allow Orion to install apps</string>
     <string name="apkinstall_android_api">Android %1$s (API %2$d)</string>
     <string name="apkinstall_any">Any</string>
@@ -1878,8 +1878,8 @@
     <string name="dl_download_progress">Download Progress</string>
     <string name="dl_downloading">Downloading…</string>
     <string name="dl_downloads_in_progress">%1$d downloads in progress</string>
-    <string name="dl_progress_background">%1$d%% · Mazhar Store will keep going in the background</string>
-    <string name="dl_will_keep_going_background">Mazhar Store will keep going in the background</string>
+    <string name="dl_progress_background">%1$d%% · Nexo Store will keep going in the background</string>
+    <string name="dl_will_keep_going_background">Nexo Store will keep going in the background</string>
     <string name="field_author_hint">Creator credit</string>
     <string name="field_author_label">Developer or author</string>
     <string name="field_category_hint">Store category</string>
@@ -1926,7 +1926,7 @@
     <string name="games_restart">Restart</string>
     <string name="games_xp_earned">XP Earned</string>
     <string name="gate_byok_required">A VirusTotal API key is required before you can scan.</string>
-    <string name="gate_checking_newest">Checking Mazhar Store for the newest build.</string>
+    <string name="gate_checking_newest">Checking Nexo Store for the newest build.</string>
     <string name="gate_download_interrupted">Download interrupted. Retry the transfer or save it later.</string>
     <string name="gate_downloading_update">Downloading OrionStore_9.9.9.apk from the update source.</string>
     <string name="gate_scanning">Scanning</string>
@@ -2395,12 +2395,12 @@
     <string name="forced_action_skip_scan">Skip scan &amp; install</string>
     <string name="forced_action_wait_wifi">Wait for Wi-Fi</string>
     <string name="forced_body_byok">Add your API key in settings to enable scanning before install.</string>
-    <string name="forced_body_checking">Reaching Mazhar Store to confirm the newest version.</string>
+    <string name="forced_body_checking">Reaching Nexo Store to confirm the newest version.</string>
     <string name="forced_body_downloading">The update is being downloaded in the background.</string>
     <string name="forced_body_export_ready">Open the saved APK from Files to continue installation.</string>
     <string name="forced_body_failed">Check your connection and retry the download.</string>
     <string name="forced_body_install_failed">Save the APK to Downloads and install it manually from Files.</string>
-    <string name="forced_body_installed">Reopen Mazhar Store to continue with the new version.</string>
+    <string name="forced_body_installed">Reopen Nexo Store to continue with the new version.</string>
     <string name="forced_body_installing">Continue with the system installer to finish the update.</string>
     <string name="forced_body_mobile">You\'re using mobile data. Download the latest Orion build now anyway?</string>
     <string name="forced_body_ready">Review the next step, then install when you are ready.</string>
@@ -2425,13 +2425,13 @@
     <string name="forced_title_export_ready">The APK is saved to your device</string>
     <string name="forced_title_failed">The download needs another try</string>
     <string name="forced_title_install_failed">The install needs a manual fallback</string>
-    <string name="forced_title_installed">Mazhar Store is up to date</string>
+    <string name="forced_title_installed">Nexo Store is up to date</string>
     <string name="forced_title_installing">Android is taking over the install</string>
     <string name="forced_title_mobile">Download Orion update over mobile data?</string>
     <string name="forced_title_ready">The update is ready to install</string>
     <string name="forced_title_scan_complete">The update is ready for install</string>
     <string name="forced_title_scanning">Scanning the update before install</string>
-    <string name="gate_mobile_data_confirm">You\'re on mobile data. Confirm before downloading Mazhar Store_9.9.9.apk.</string>
+    <string name="gate_mobile_data_confirm">You\'re on mobile data. Confirm before downloading Nexo Store_9.9.9.apk.</string>
     <string name="guide_add_catalog_orbit">Add catalog apps to Orbit</string>
     <string name="guide_add_catalog_orbit_desc">Tap the ⋮ menu on any Orion catalog app, Relay app, Magisk module or My Apps entry to add it straight to Orbit and track its source releases directly.</string>
     <string name="guide_already_in_library">Already in the library</string>
@@ -2452,14 +2452,14 @@
     <string name="guide_inspect_package_desc_30">Tap Inspect in the stats row to see trackers, permissions, libraries, compatibility and the signature before you install. When Orion has to download the build to read it, Wi-Fi only asks first, the same way Download does. The report stays until a newer version is offered or the source link changes. Install after that uses the same download.</string>
     <string name="guide_install_any_apk_desc_30">Orion is an installer too: open an APK, XAPK, APKM, APKS or a zip of APKs in your file manager or browser and pick Install with Orion, or use Install an APK file in Settings. A bundle is opened by the APKs inside it, even when the file itself is not an APK. A sheet shows the app, its version and what is installed, can scan the file with your VirusTotal key, and installs through root, Shizuku, Dhizuku or wireless debugging, skipping the 24-hour wait. Split bundles keep only the pieces that match this phone.</string>
     <string name="guide_languages">Language support</string>
-    <string name="guide_languages_desc">Switch Mazhar Store between 10 languages — English, Arabic, Spanish, Filipino / Tagalog, French, Hindi, Japanese, Polish, Russian and Simplified Chinese — or follow your phone\'s system default in Look &amp; feel Settings without affecting other apps.</string>
+    <string name="guide_languages_desc">Switch Nexo Store between 10 languages — English, Arabic, Spanish, Filipino / Tagalog, French, Hindi, Japanese, Polish, Russian and Simplified Chinese — or follow your phone\'s system default in Look &amp; feel Settings without affecting other apps.</string>
     <string name="guide_magisk_store">Magisk Store</string>
     <string name="guide_magisk_store_desc">Explore modules from the Magisk Alt-Repo (v1 &amp; v2), download or flash module ZIPs directly with root, and track module updates inside Orbit.</string>
     <string name="guide_options_apk_desc_30">Beyond install has its own switch on the APK installer sheet, through root, Shizuku or wireless debugging. Switches the APK needs, like Allow downgrade for an older version or Bypass target SDK block for an old app, are picked for you and marked Needed.</string>
     <string name="guide_orbit_settings">Orbit Settings</string>
     <string name="guide_orbit_settings_desc">All Orbit options live in one dedicated Settings section: show or hide the Orbit tab, default sort, global pre-releases, release wait days and host source tokens.</string>
     <string name="guide_pre_releases">Pre-releases</string>
-    <string name="guide_pre_releases_desc">Include Beta, Alpha and Nightly releases in Mazhar Store or globally across Orbit whenever they are newer than Stable, or lock Stable only when you want stability.</string>
+    <string name="guide_pre_releases_desc">Include Beta, Alpha and Nightly releases in Nexo Store or globally across Orbit whenever they are newer than Stable, or lock Stable only when you want stability.</string>
     <string name="guide_relay_shizuku">Relay</string>
     <string name="guide_relay_shizuku_desc">Browse curated Shizuku-powered Android apps from awesome-shizuku with direct APK downloads, screenshots, Shizuku usage guides and one-tap Add to Orbit.</string>
     <string name="guide_right_build_desc_30">Orion picks the APK that matches your phone\'s processor, cleans every variant label to ARMv7a, ARMv8a, Universal or TV for readability, and lets you switch architectures yourself.</string>
@@ -2479,7 +2479,7 @@
     <string name="guide_wait_before_offering">Wait before offering</string>
     <string name="guide_wait_before_offering_desc">Hold a new Orbit release for 1, 2, 3 or 7 days, in Settings, Orbit or on one app. The newest release that is old enough is the one offered. Obtainium\'s minimum update age is imported and exported.</string>
     <string name="guide_whats_new_desc_30">The release notes of the version you would download, folded into one row below About. Markdown markers are taken off, so headings and bullets read as plain text. The row shows right away and the notes load in the background, also when an update is waiting.</string>
-    <string name="guide_wi_fi_only_desc_30">Keep downloads you start off mobile data. On mobile data, Orion asks before downloading that one app or updating Mazhar Store itself. Auto-update on Wi-Fi only is separate: background updates wait for Wi-Fi even when other downloads are allowed on mobile data.</string>
+    <string name="guide_wi_fi_only_desc_30">Keep downloads you start off mobile data. On mobile data, Orion asks before downloading that one app or updating Nexo Store itself. Auto-update on Wi-Fi only is separate: background updates wait for Wi-Fi even when other downloads are allowed on mobile data.</string>
     <string name="inspect_mobile_data_body">Wi-Fi only is on, so %1$s was not downloaded. Download this one now to inspect it? Other downloads still wait for Wi-Fi.</string>
     <string name="logic_fail_stream_closed_body">The APK for %1$s is still saved. The silent install closed before Android finished reading the file.\n\nFix: install it with the system installer. The saved file is used, so it is not downloaded again.</string>
     <string name="logic_fail_stream_closed_title">The install connection dropped</string>
@@ -2671,7 +2671,7 @@
     <string name="settings_show_second_dock">Show second dock</string>
     <string name="settings_show_second_dock_desc">Swipe up on pill · left on bar</string>
     <string name="settings_shown_on_launch">Shown on app launch</string>
-    <string name="settings_sound_effects_subtitle">Subtle audio cues across Mazhar Store</string>
+    <string name="settings_sound_effects_subtitle">Subtle audio cues across Nexo Store</string>
     <string name="settings_sound_effects_summary">%1$d%% volume · customize per action</string>
     <string name="settings_sounds_category_desc">Subtle audio cues and volume</string>
     <string name="settings_sounds_category_title">Sounds</string>
@@ -2744,7 +2744,7 @@
     <string name="vm_choose_supported_image">Choose a PNG, JPG, WebP, or GIF image.</string>
     <string name="vm_could_not_read_image">Couldn\'t read that image.</string>
     <string name="vm_forced_mobile_confirm_this">You\'re currently on mobile data. Download this Orion build anyway?</string>
-    <string name="vm_forced_mobile_confirm_v">You\'re currently on mobile data. Download Mazhar Store v%1$s anyway?</string>
+    <string name="vm_forced_mobile_confirm_v">You\'re currently on mobile data. Download Nexo Store v%1$s anyway?</string>
     <string name="vm_has_no_trackable_source">%1$s has no trackable source for Orbit</string>
     <string name="vm_magisk_empty_catalog">No modules returned by Magisk Alt-Repo.</string>
     <string name="vm_magisk_enable_root_hint">Enable Root mode in Settings to flash modules directly, or save the ZIP to Downloads.</string>
