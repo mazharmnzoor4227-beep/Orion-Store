@@ -349,42 +349,51 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
     var prov by rememberSaveable { mutableStateOf(OrionAi.provider(s.aiProvider).id) }
     val p = OrionAi.provider(prov)
     var key by remember(prov) { mutableStateOf(s.aiKeys[prov].orEmpty()) }
-    var model by remember(prov) { mutableStateOf(s.aiModels[prov].orEmpty()) }
     var base by rememberSaveable { mutableStateOf(s.aiBaseUrl) }
     var local by rememberSaveable { mutableStateOf(s.aiLocalModel) }
     var sounds by rememberSaveable { mutableStateOf(s.aiSounds) }
     var reveal by remember { mutableStateOf(false) }
-    var models by remember(prov) { mutableStateOf<List<String>?>(null) }; var loading by remember { mutableStateOf(false) }; var err by remember(prov) { mutableStateOf<String?>(null) }
-    val noModelsMsg = stringResource(R.string.ai_no_chat_models)
+    var connecting by remember { mutableStateOf(false) }
+    var statusMsg by remember(prov) { mutableStateOf<String?>(null) }
+
+    fun detectProvider(k: String): String? = when {
+        k.startsWith("AIza") -> AiProvider.GEMINI.id
+        k.startsWith("gsk_") -> AiProvider.GROQ.id
+        k.startsWith("sk-or-") -> AiProvider.OPENROUTER.id
+        k.startsWith("sk-ant-") -> AiProvider.CLAUDE.id
+        else -> null
+    }
+
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        SheetTitle(stringResource(R.string.ai_settings), Sym.Key, stringResource(R.string.ai_settings_subtitle))
+        SheetTitle(stringResource(R.string.ai_settings), Sym.Key, "Paste your API key — the best free model connects automatically.")
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProviderPicker(p) { prov = it.id }
             if (p == AiProvider.LOCAL) LocalModels(local) { local = it }
             else {
                 if (p == AiProvider.CUSTOM) OutlinedTextField(base, { base = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ai_server_address)) },
                     placeholder = { Text("https://example.com/v1") }, supportingText = { Text(stringResource(R.string.ai_server_openai_format)) }, singleLine = true, shape = RoundedCornerShape(20.dp))
-                OutlinedTextField(key, { key = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ai_api_key)) }, placeholder = { Text(p.keyHint) }, singleLine = true,
-                    shape = RoundedCornerShape(20.dp), visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = { IconButton({ reveal = !reveal }) { Icon(if (reveal) Sym.VisibilityOff else Sym.Visibility, if (reveal) stringResource(R.string.sheets_hide_key) else stringResource(R.string.sheets_show_key)) } })
-                if (p.keyUrl.isNotEmpty()) TextButton({ vm.tracker.open(p.keyUrl) }) { Icon(Sym.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ai_get_key, p.label)) }
-                OutlinedTextField(model, { model = it.trim() }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.ai_model)) }, placeholder = { Text(p.model.ifEmpty { stringResource(R.string.ai_model_name) }) }, singleLine = true,
-                    shape = RoundedCornerShape(20.dp), supportingText = { Text(if (p.model.isNotEmpty()) stringResource(R.string.ai_leave_empty_for, p.model) else stringResource(R.string.ai_model_name_server)) },
-                    trailingIcon = {
-                        IconButton({
-                            loading = true; err = null
-                            scope.launch { runCatching { OrionAi.models(p, key, base) }.onSuccess { models = it; if (it.isEmpty()) err = noModelsMsg }.onFailure { err = it.message }; loading = false }
-                        }, enabled = !loading && (key.isNotBlank() || p == AiProvider.CUSTOM)) { if (loading) LoadingIndicator(Modifier.size(24.dp)) else Icon(Sym.FilterList, stringResource(R.string.ai_browse_models)) }
-                    })
-                err?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
-                models?.takeIf { it.isNotEmpty() }?.let { list ->
-                    Column(Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainer).verticalScroll(rememberScrollState())) {
-                        list.forEach { id ->
-                            Text(id, Modifier.fillMaxWidth().springClick(RoundedCornerShape(4.dp)) { model = id; models = null }.background(if (id == model) cs.secondaryContainer else cs.surfaceContainer)
-                                .padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = if (id == model) cs.onSecondaryContainer else cs.onSurface)
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { raw ->
+                        val trimmed = raw.trim()
+                        val detected = detectProvider(trimmed)
+                        if (detected != null && detected != prov && p != AiProvider.CUSTOM) {
+                            prov = detected
                         }
-                    }
-                }
+                        key = trimmed
+                        statusMsg = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.ai_api_key)) },
+                    placeholder = { Text(p.keyHint) },
+                    supportingText = { Text("Best free ${p.label} model is chosen automatically — no manual setup needed.") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(20.dp),
+                    visualTransformation = if (reveal) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = { IconButton({ reveal = !reveal }) { Icon(if (reveal) Sym.VisibilityOff else Sym.Visibility, if (reveal) stringResource(R.string.sheets_hide_key) else stringResource(R.string.sheets_show_key)) } }
+                )
+                if (p.keyUrl.isNotEmpty()) TextButton({ vm.tracker.open(p.keyUrl) }) { Icon(Sym.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ai_get_key, p.label)) }
+                statusMsg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.primary) }
             }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainer).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 TonalIcon(if (sounds) Sym.Notifications else Sym.NotificationsOff, cs.primary); Spacer(Modifier.width(16.dp))
@@ -394,13 +403,40 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                 }
                 Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) OrionSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
             }
-            CtaButton(stringResource(R.string.ai_save), {
-                vm.set { st ->
-                    st.copy(aiProvider = prov, aiKeys = if (key.isBlank()) st.aiKeys - prov else st.aiKeys + (prov to key),
-                        aiModels = if (model.isBlank()) st.aiModels - prov else st.aiModels + (prov to model), aiBaseUrl = base, aiLocalModel = local, aiSounds = sounds)
-                }
-                vm.haptic(H.SUCCESS); close()
-            }, icon = Sym.Check)
+            CtaButton(
+                text = if (connecting) "Connecting best free model..." else "Connect & Chat",
+                onClick = {
+                    if (connecting) return@CtaButton
+                    if (p == AiProvider.LOCAL || key.isBlank()) {
+                        vm.set { st ->
+                            st.copy(
+                                aiProvider = prov,
+                                aiKeys = if (key.isBlank()) st.aiKeys - prov else st.aiKeys + (prov to key),
+                                aiBaseUrl = base, aiLocalModel = local, aiSounds = sounds
+                            )
+                        }
+                        vm.haptic(H.SUCCESS); close()
+                        return@CtaButton
+                    }
+                    connecting = true
+                    statusMsg = "Selecting best free ${p.label} model..."
+                    scope.launch {
+                        val best = runCatching { OrionAi.autoPickFreeModel(p, key, base) }.getOrDefault(p.model)
+                        vm.set { st ->
+                            st.copy(
+                                aiProvider = prov,
+                                aiKeys = st.aiKeys + (prov to key),
+                                aiModels = if (best.isBlank()) st.aiModels - prov else st.aiModels + (prov to best),
+                                aiBaseUrl = base, aiLocalModel = local, aiSounds = sounds
+                            )
+                        }
+                        connecting = false
+                        vm.haptic(H.SUCCESS)
+                        close()
+                    }
+                },
+                icon = Sym.Check
+            )
         }
     }
 }
