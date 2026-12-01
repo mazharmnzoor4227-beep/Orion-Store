@@ -179,7 +179,7 @@ object OrionAi {
 
     private fun authed(p: AiProvider, key: String, b: Request.Builder) = b.apply {
         if (key.isNotBlank()) header("Authorization", "Bearer $key")
-        if (p == AiProvider.OPENROUTER) { header("HTTP-Referer", "https://github.com/mazharmnzoor4227-beep/Orion-Store"); header("X-Title", "Mazhar Store") }
+        if (p == AiProvider.OPENROUTER) { header("HTTP-Referer", "https://github.com/mazharmnzoor4227-beep/Orion-Store"); header("X-Title", "Nexo Store") }
     }
 
     private fun fail(code: Int, body: String, model: String): AiError {
