@@ -216,7 +216,7 @@ fun ReleaseNotesSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onD
             list == null && !failed -> items(2) { Skeleton(Modifier.fillMaxWidth().height(140.dp)) }
             list.isNullOrEmpty() -> item {
                 EmptyState(Sym.CloudOff, stringResource(R.string.sheets_can_t_reach_github), stringResource(R.string.sheets_release_notes_load_once_you_re))
-                TextButton({ vm.tracker.open("https://github.com/RookieEnough/Orion-Store/releases") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sheets_open_releases_on_github)) }
+                TextButton({ vm.tracker.open("https://github.com/mazharmnzoor4227-beep/Orion-Store/releases") }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.sheets_open_releases_on_github)) }
             }
             else -> itemsIndexed(list, key = { _, r -> r.version }) { i, r ->
                 ReleaseCard(vm, r, latest = i == 0, expanded = (open ?: list[0].version) == r.version) { open = if ((open ?: list[0].version) == r.version) "" else r.version }
