@@ -36,6 +36,44 @@ object OrionAi {
     private val http by lazy { OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build() }
     private val JSON_TYPE = "application/json".toMediaType()
 
+    
+    /** Automatically picks the best fast FREE model for a provider without asking the user to browse a list. */
+    suspend fun autoPickFreeModel(p: AiProvider, key: String, base: String): String = withContext(Dispatchers.IO) {
+        val live = runCatching { models(p, key, base) }.getOrDefault(emptyList())
+        when (p) {
+            AiProvider.GEMINI -> {
+                val prefs = listOf("gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash")
+                prefs.firstOrNull { pref -> live.any { it.equals(pref, true) } }
+                    ?: live.firstOrNull { "flash" in it.lowercase() }
+                    ?: "gemini-2.5-flash"
+            }
+            AiProvider.GROQ -> {
+                val prefs = listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "gemma2-9b-it", "mixtral-8x7b-32768")
+                prefs.firstOrNull { pref -> live.any { it.equals(pref, true) } }
+                    ?: live.firstOrNull { "llama" in it.lowercase() }
+                    ?: "llama-3.3-70b-versatile"
+            }
+            AiProvider.OPENROUTER -> {
+                val freeList = live.filter { it.endsWith(":free", true) }
+                val prefs = listOf(
+                    "google/gemini-2.0-flash-exp:free",
+                    "meta-llama/llama-3.3-70b-instruct:free",
+                    "deepseek/deepseek-chat-v3-0324:free",
+                    "qwen/qwen-2.5-72b-instruct:free"
+                )
+                prefs.firstOrNull { pref -> freeList.any { it.equals(pref, true) } }
+                    ?: freeList.firstOrNull()
+                    ?: "openrouter/auto"
+            }
+            AiProvider.OPENAI -> live.firstOrNull { it.equals("gpt-4o-mini", true) } ?: "gpt-4o-mini"
+            AiProvider.CLAUDE -> "claude-haiku-4-5"
+            AiProvider.DEEPSEEK -> "deepseek-chat"
+            AiProvider.MISTRAL -> "mistral-small-latest"
+            AiProvider.CUSTOM -> live.firstOrNull() ?: ""
+            AiProvider.LOCAL -> ""
+        }
+    }
+
     fun provider(id: String) = AiProvider.entries.firstOrNull { it.id == id } ?: AiProvider.GEMINI
 
     /** Cloud models get every catalog name (a few tokens each, same text every turn so providers cache it) and draw on what they
