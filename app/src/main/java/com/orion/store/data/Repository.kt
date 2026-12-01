@@ -100,6 +100,30 @@ object Net {
 
     data class Page(val url: String, val code: Int, val type: String, val body: String)
 
+    
+    fun trackVisit() {
+        runCatching {
+            val req = Request.Builder()
+                .url("https://store.130-210-62-94.sslip.io/api/track/visit")
+                .post("{}".toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(req).execute().close()
+        }
+    }
+
+    fun trackDownload(appId: String, appName: String, version: String) {
+        runCatching {
+            val dev = "Android ${android.os.Build.VERSION.RELEASE} · ${android.os.Build.MODEL}"
+            val esc = { v: String -> v.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") }
+            val payload = "{\"appId\":\"${esc(appId)}\",\"appName\":\"${esc(appName)}\",\"version\":\"${esc(version)}\",\"deviceHint\":\"${esc(dev)}\"}"
+            val req = Request.Builder()
+                .url("https://store.130-210-62-94.sslip.io/api/track/download")
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(req).execute().close()
+        }
+    }
+
     suspend fun text(url: String, headers: Map<String, String> = emptyMap(), noStore: Boolean = false, c: OkHttpClient = client): String = withContext(Dispatchers.IO) {
         val rb = Request.Builder().url(url); headers.forEach(rb::header); if (noStore) rb.header("Cache-Control", "no-store")
         c.newCall(rb.build()).execute().use { r -> val b = r.body.string(); if (!r.isSuccessful) throw HttpError(r.code, b); b }
